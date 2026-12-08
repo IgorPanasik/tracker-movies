@@ -1,7 +1,6 @@
-import { useEffect } from "react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
-function useDebounce(query) {
+function useDebounce<T>(query: T): T {
   const [debouncedQuery, setDebouncedQuery] = useState(query);
 
   useEffect(() => {

@@ -1,8 +1,13 @@
+import type { Movie } from "../types/tmdb";
 import { getPosterUrl } from "../api/tmdb";
+
+interface MovieCardsProps {
+  movie: Movie;
+}
 
 function MovieCards({
   movie: { title, vote_average, poster_path, release_date, original_language },
-}) {
+}: MovieCardsProps) {
   return (
     <div className="movie-card">
       <img

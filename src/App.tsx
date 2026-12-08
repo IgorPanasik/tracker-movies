@@ -4,11 +4,12 @@ import Spinner from "./components/Spinner";
 import MovieCards from "./components/MovieCards";
 import useDebounce from "./hooks/useDebounce";
 import { fetchMovies } from "./api/tmdb";
+import type { Movie } from "./types/tmdb";
 
 export const App = () => {
   const [searchTerm, setSearchTerm] = useState("");
-  const [errorMessage, setErrorMessage] = useState(null);
-  const [movieList, setMovieList] = useState([]);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [movieList, setMovieList] = useState<Movie[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   const debouncedSearchTerm = useDebounce(searchTerm);
@@ -18,14 +19,14 @@ export const App = () => {
 
     const load = async () => {
       try {
-        const results = await fetchMovies(
+        const data = await fetchMovies(
           debouncedSearchTerm,
           controller.signal,
         );
-        setMovieList(results);
+        setMovieList(data.results);
         setErrorMessage(null);
       } catch (error) {
-        if (error.name === "AbortError") return;
+        if (error instanceof Error && error.name === "AbortError") return;
         setMovieList([]);
         setErrorMessage("Error fetching movies. Please try again later.");
       } finally {
@@ -39,7 +40,7 @@ export const App = () => {
     };
   }, [debouncedSearchTerm]);
 
-  const handleSearchChange = (query) => {
+  const handleSearchChange = (query: string) => {
     setSearchTerm(query);
     setIsLoading(query !== debouncedSearchTerm);
   };
