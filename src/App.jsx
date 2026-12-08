@@ -49,7 +49,13 @@ export const App = () => {
       <div className="pattern"></div>
       <div className="wrapper">
         <header>
-          <img src="/hero.png" width="100%" height="100%" alt="Hero Banner" />
+          <img
+            src="/hero.webp"
+            width={943}
+            height={564}
+            alt="Tracker Movies"
+            fetchPriority="high"
+          />
           <h1>
             Find <span className="text-gradient">Movies </span>You'll Enjoy
             Without the Hassle
@@ -59,7 +65,7 @@ export const App = () => {
 
         <section className="trending"></section>
         <section className="all-movies">
-          <h2 className="mt-[40px]">All movies</h2>
+          <h2 className="mt-10">All movies</h2>
           {isLoading ? (
             <Spinner />
           ) : errorMessage ? (

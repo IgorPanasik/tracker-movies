@@ -6,22 +6,21 @@
   --color-light-100: #cecefb;
   --color-light-200: #a8b5db;
 
-  --color-gray-100: #9ca4ab;
+  --color-muted: #9ca4ab;
 
   --color-dark-100: #0f0d23;
 
-  --font-dm-sans: DM Sans, sans-serif;
+  --font-sans: "DM Sans", sans-serif;
 
-  --breakpoint-xs: 480px;
+  --breakpoint-xs: 30rem;
 
-  --background-image-hero-pattern: url("/hero-bg.png");
+  --background-image-hero-pattern: url("/hero-bg.webp");
 }
 
 @layer base {
   body {
-    font-family: "DM Sans", serif;
+    @apply font-sans bg-primary;
     font-optical-sizing: auto;
-    background: #030014;
   }
 
   h1 {
@@ -47,7 +46,7 @@
 
 @layer components {
   .pattern {
-    @apply bg-hero-pattern w-screen h-screen bg-center bg-cover absolute z-0;
+    @apply bg-hero-pattern absolute inset-x-0 top-0 h-screen bg-center bg-cover z-0 pointer-events-none;
   }
 
   .wrapper {
@@ -58,7 +57,7 @@
     @apply mt-20;
 
     & ul {
-      @apply flex flex-row overflow-y-auto gap-5 -mt-10 w-full hide-scrollbar;
+      @apply flex flex-row overflow-x-auto gap-5 -mt-10 w-full hide-scrollbar;
     }
 
     & ul li {
@@ -75,7 +74,7 @@
   }
 
   .search {
-    @apply w-full bg-light-100/5 px-4 py-3 rounded-lg mt-10 max-w-3xl mx-auto;
+    @apply w-full bg-light-100/5 px-4 py-3 rounded-lg mt-10 max-w-3xl mx-auto focus-within:ring-2 focus-within:ring-light-100/40;
 
     & div {
       @apply relative flex items-center;
@@ -126,15 +125,15 @@
     }
 
     & .content span {
-      @apply text-sm text-gray-100;
+      @apply text-sm text-muted;
     }
 
     & .content .lang {
-      @apply capitalize text-gray-100 font-medium text-base;
+      @apply capitalize text-muted font-medium text-base;
     }
 
     & .content .year {
-      @apply text-gray-100 font-medium text-base;
+      @apply text-muted font-medium text-base;
     }
   }
 }
@@ -145,7 +144,7 @@
 
 @utility fancy-text {
   -webkit-text-stroke: 5px rgba(206, 206, 251, 0.5);
-  font-size: 190px;
+  font-size: clamp(96px, 16vw, 190px);
   font-family: "Bebas Neue", sans-serif;
 }
 

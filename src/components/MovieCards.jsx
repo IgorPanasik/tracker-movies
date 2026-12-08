@@ -7,21 +7,19 @@ function MovieCards({
     <div className="movie-card">
       <img
         src={getPosterUrl(poster_path)}
-        width="100%"
-        height="100%"
-        alt={`Poster of the ${title}`}
+        width={500}
+        height={750}
+        className="aspect-[2/3] object-cover"
+        loading="lazy"
+        decoding="async"
+        alt={`Poster of ${title}`}
       />
       <div className="mt-4">
         <h3>{title}</h3>
 
         <div className="content">
           <div className="rating">
-            <img
-              src="/star.svg"
-              width="100%"
-              height="100%"
-              alt="Rating of a moive"
-            />
+            <img src="/star.svg" alt="" />
             <p>{vote_average ? vote_average.toFixed(1) : "N/A"}</p>
           </div>
           <span>•</span>
