@@ -21,6 +21,7 @@ export const App = () => {
       try {
         const data = await fetchMovies(
           debouncedSearchTerm,
+          1,
           controller.signal,
         );
         setMovieList(data.results);

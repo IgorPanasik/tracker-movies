@@ -14,7 +14,7 @@ function MovieCards({
         src={getPosterUrl(poster_path)}
         width={500}
         height={750}
-        className="aspect-[2/3] object-cover"
+        className="aspect-2/3 object-cover"
         loading="lazy"
         decoding="async"
         alt={`Poster of ${title}`}
