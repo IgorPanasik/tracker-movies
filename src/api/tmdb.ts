@@ -16,7 +16,7 @@ export const fetchMovies = async (
   return { ...data, results: data.results ?? [] };
 };
 
-const IMAGE_BASE_URL = "https://image.tmdb.org/t/p";
+const IMAGE_BASE_URL = "/tmdb-img";
 
 export function getPosterUrl(path: string | null, size = "w500"): string {
   return path ? `${IMAGE_BASE_URL}/${size}${path}` : "/no-movie.png";
