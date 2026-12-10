@@ -1,57 +1,31 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 import MovieCards from "../components/MovieCards";
+import Pagination from "../components/Pagination";
 import Search from "../components/Search";
 import Spinner from "../components/Spinner";
 import TrendingCard from "../components/TrendingCard";
-import { MAX_QUERY_LENGTH } from "../constants";
+import { MAX_PAGE, MAX_QUERY_LENGTH } from "../constants";
 import useDebounce from "../hooks/useDebounce";
-
+import useMovies from "../hooks/useMovies";
+import { fetchTrending } from "../api/tmdb";
 import type { Movie } from "../types/tmdb";
-import { fetchMovies, fetchTrending } from "../api/tmdb";
-
-interface MoviesState {
-  query: string;
-  movies: Movie[];
-  error: string | null;
-}
 
 const HomePage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const query = (searchParams.get("q") ?? "").slice(0, MAX_QUERY_LENGTH);
   const debouncedQuery = useDebounce(query);
-  const [state, setState] = useState<MoviesState | null>(null);
+  const rawPage = Number.parseInt(searchParams.get("page") ?? "1", 10);
+  const page = Number.isNaN(rawPage)
+    ? 1
+    : Math.min(Math.max(rawPage, 1), MAX_PAGE);
+  const { movies, totalPages, error, isLoading, reload } = useMovies(
+    debouncedQuery,
+    page,
+  );
   const [trendingMovies, setTrendingMovies] = useState<Movie[]>([]);
-
-  useEffect(() => {
-    const controller = new AbortController();
-
-    const load = async () => {
-      try {
-        const data = await fetchMovies(debouncedQuery, 1, controller.signal);
-        if (controller.signal.aborted) return;
-        setState({
-          query: debouncedQuery,
-          movies: data.results,
-          error: null,
-        });
-      } catch (error) {
-        if (error instanceof Error && error.name === "AbortError") return;
-        if (controller.signal.aborted) return;
-        setState({
-          query: debouncedQuery,
-          movies: [],
-          error: "Error fetching movies. Please try again later.",
-        });
-      }
-    };
-
-    load();
-
-    return () => {
-      controller.abort();
-    };
-  }, [debouncedQuery]);
+  const resultsRef = useRef<HTMLElement>(null);
+  const previousPage = useRef(page);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -74,6 +48,37 @@ const HomePage = () => {
     };
   }, []);
 
+  useEffect(() => {
+    const param = searchParams.get("page");
+    if (param === null) return;
+
+    const parsed = Number.parseInt(param, 10);
+    const normalized = Number.isNaN(parsed)
+      ? 1
+      : Math.min(Math.max(parsed, 1), MAX_PAGE);
+
+    if (normalized === 1 || String(normalized) !== param) {
+      const next = new URLSearchParams(searchParams);
+
+      if (normalized === 1) next.delete("page");
+      else next.set("page", String(normalized));
+
+      setSearchParams(next, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
+
+  useEffect(() => {
+    if (previousPage.current === page) return;
+    previousPage.current = page;
+
+    const behavior = window.matchMedia("(prefers-reduced-motion: reduce)")
+      .matches
+      ? "auto"
+      : "smooth";
+
+    resultsRef.current?.scrollIntoView({ behavior, block: "start" });
+  }, [page]);
+
   const handleSearchChange = (value: string) => {
     const nextQuery = value.slice(0, MAX_QUERY_LENGTH);
     const nextParams = new URLSearchParams(searchParams);
@@ -84,14 +89,12 @@ const HomePage = () => {
       nextParams.delete("q");
     }
 
+    nextParams.delete("page");
+
     setSearchParams(nextParams, { replace: true });
   };
 
-  const currentState =
-    state !== null && state.query === debouncedQuery ? state : null;
-  const isLoading = query !== debouncedQuery || currentState === null;
-  const movies = currentState?.movies ?? [];
-  const errorMessage = currentState?.error ?? null;
+  const showSpinner = query !== debouncedQuery || isLoading;
   const trimmedQuery = debouncedQuery.trim();
 
   return (
@@ -122,25 +125,39 @@ const HomePage = () => {
         </section>
       )}
 
-      <section className="all-movies">
+      <section ref={resultsRef} className="all-movies">
         <h2 className="mt-10">
           {trimmedQuery ? `Results for "${trimmedQuery}"` : "All movies"}
         </h2>
 
-        {isLoading ? (
+        {showSpinner ? (
           <Spinner />
-        ) : errorMessage ? (
-          <p role="alert" className="text-red-500">
-            {errorMessage}
-          </p>
+        ) : error ? (
+          <div>
+            <p role="alert" className="text-red-500">
+              {error}
+            </p>
+            <button
+              type="button"
+              onClick={reload}
+              className="button button--secondary mt-4"
+            >
+              Try again
+            </button>
+          </div>
         ) : movies.length === 0 ? (
           <p className="text-light-200">No movies found.</p>
         ) : (
-          <ul>
-            {movies.map((movie) => (
-              <MovieCards key={movie.id} movie={movie} />
-            ))}
-          </ul>
+          <>
+            <ul>
+              {movies.map((movie) => (
+                <MovieCards key={movie.id} movie={movie} />
+              ))}
+            </ul>
+            {totalPages > 1 && (
+              <Pagination page={page} totalPages={totalPages} />
+            )}
+          </>
         )}
       </section>
     </>
