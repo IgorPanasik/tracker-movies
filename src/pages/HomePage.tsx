@@ -11,14 +11,16 @@ import useMovies from "../hooks/useMovies";
 import { fetchTrending } from "../api/tmdb";
 import type { Movie } from "../types/tmdb";
 
+function normalizePage(param: string | null): number {
+  const parsed = Number.parseInt(param ?? "1", 10);
+  return Number.isNaN(parsed) ? 1 : Math.min(Math.max(parsed, 1), MAX_PAGE);
+}
+
 const HomePage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const query = (searchParams.get("q") ?? "").slice(0, MAX_QUERY_LENGTH);
   const debouncedQuery = useDebounce(query);
-  const rawPage = Number.parseInt(searchParams.get("page") ?? "1", 10);
-  const page = Number.isNaN(rawPage)
-    ? 1
-    : Math.min(Math.max(rawPage, 1), MAX_PAGE);
+  const page = normalizePage(searchParams.get("page"));
   const { movies, totalPages, error, isLoading, reload } = useMovies(
     debouncedQuery,
     page,
@@ -52,10 +54,7 @@ const HomePage = () => {
     const param = searchParams.get("page");
     if (param === null) return;
 
-    const parsed = Number.parseInt(param, 10);
-    const normalized = Number.isNaN(parsed)
-      ? 1
-      : Math.min(Math.max(parsed, 1), MAX_PAGE);
+    const normalized = normalizePage(param);
 
     if (normalized === 1 || String(normalized) !== param) {
       const next = new URLSearchParams(searchParams);
@@ -67,6 +66,19 @@ const HomePage = () => {
     }
   }, [searchParams, setSearchParams]);
 
+  const pageIsUnavailable = totalPages > 0 && page > totalPages;
+
+  useEffect(() => {
+    if (!pageIsUnavailable) return;
+
+    const next = new URLSearchParams(searchParams);
+
+    if (totalPages === 1) next.delete("page");
+    else next.set("page", String(totalPages));
+
+    setSearchParams(next, { replace: true });
+  }, [pageIsUnavailable, totalPages, searchParams, setSearchParams]);
+
   useEffect(() => {
     if (isLoading || previousPage.current === page) return;
     previousPage.current = page;
@@ -77,11 +89,14 @@ const HomePage = () => {
       : "smooth";
 
     headingRef.current?.scrollIntoView({ behavior, block: "start" });
+    headingRef.current?.focus({ preventScroll: true });
   }, [page, isLoading]);
 
   const handleSearchChange = (value: string) => {
     const nextQuery = value.slice(0, MAX_QUERY_LENGTH);
     const nextParams = new URLSearchParams(searchParams);
+
+    previousPage.current = 1;
 
     if (nextQuery) {
       nextParams.set("q", nextQuery);
@@ -94,7 +109,8 @@ const HomePage = () => {
     setSearchParams(nextParams, { replace: true });
   };
 
-  const showSpinner = query !== debouncedQuery || isLoading;
+  const showSpinner =
+    query !== debouncedQuery || isLoading || pageIsUnavailable;
   const trimmedQuery = debouncedQuery.trim();
 
   return (
@@ -126,7 +142,11 @@ const HomePage = () => {
       )}
 
       <section className="all-movies">
-        <h2 ref={headingRef} className="mt-10 scroll-mt-6">
+        <h2
+          ref={headingRef}
+          tabIndex={-1}
+          className="mt-10 scroll-mt-6 focus:outline-none"
+        >
           {trimmedQuery ? `Results for "${trimmedQuery}"` : "All movies"}
         </h2>
 

@@ -8,6 +8,7 @@ A movie discovery app built with React, TypeScript and the TMDB API. Search film
 
 - Search with a 500 ms debounce; the query lives in the URL (`?q=`) so results survive reload and back/forward navigation.
 - Popular movies on the home page plus a weekly trending row.
+- Numbered pagination with up to 10 pages; the page lives in `?page=` and a new search resets it.
 - Movie page with poster, rating, runtime, genres, overview, top cast and a trailer modal.
 - Trailer modal closes on the close button, `Escape` or a click on the backdrop; page scroll is locked while it is open.
 - Responsive layout: five trending movies on wide screens, a horizontal scroll row on smaller screens.
@@ -99,7 +100,6 @@ npx vercel --prod
 
 ## Roadmap
 
-- Numbered pagination with up to 10 pages.
 - Favorites stored in `localStorage`.
 - Tests with Vitest, React Testing Library and MSW.
 - Lighthouse pass and responsive `srcSet` for posters.
