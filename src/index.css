@@ -165,7 +165,7 @@
   }
 
   .movie-backdrop {
-    @apply pointer-events-none absolute inset-x-0 top-0 h-80 overflow-hidden opacity-20;
+    @apply pointer-events-none absolute inset-x-0 top-0 h-80 overflow-hidden rounded-[20px] opacity-20;
   }
 
   .movie-layout {
