@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { ensureGet, proxyTMDB, requireApiKey, sendError } from "./_lib/tmdb";
+import { ensureGet, proxyTMDB, requireApiKey, sendError } from "../server/tmdb.js";
 
 const MAX_QUERY_LENGTH = 100;
 

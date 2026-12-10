@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { ensureGet, proxyTMDB, requireApiKey, sendError } from "../_lib/tmdb";
+import { ensureGet, proxyTMDB, requireApiKey, sendError } from "../../server/tmdb.js";
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!ensureGet(req, res)) return;
