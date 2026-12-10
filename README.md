@@ -80,9 +80,9 @@ api/
 public/            static assets and 404.html
 src/
   api/tmdb.ts      client for /api and poster URLs
-  components/      Search, MovieCards, TrendingCard, MovieHero, MovieCast,
-                   TrailerModal, ErrorBoundary, ...
-  hooks/           useDebounce, useMovieDetails
+  components/      Search, MovieCards, TrendingCard, Pagination, MovieHero,
+                   MovieCast, TrailerModal, ErrorBoundary, ...
+  hooks/           useDebounce, useMovies, useMovieDetails
   pages/           HomePage, MoviePage, NotFoundPage
   types/tmdb.ts    TMDB response types
   App.tsx          routes and layout
@@ -99,7 +99,7 @@ npx vercel --prod
 
 ## Roadmap
 
-- Pagination with a "Load more" button.
+- Numbered pagination with up to 10 pages.
 - Favorites stored in `localStorage`.
 - Tests with Vitest, React Testing Library and MSW.
 - Lighthouse pass and responsive `srcSet` for posters.
