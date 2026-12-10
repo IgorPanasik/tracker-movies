@@ -112,6 +112,30 @@
     }
   }
 
+  .pagination {
+    @apply flex flex-wrap items-center justify-center gap-2;
+  }
+
+  .pagination__list {
+    @apply flex flex-wrap items-center justify-center gap-1;
+  }
+
+  .pagination__link {
+    @apply inline-flex size-9 items-center justify-center rounded-lg border border-light-100/30 text-sm font-semibold text-white transition hover:bg-light-100/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-light-100/60 sm:size-10;
+  }
+
+  .pagination__link--current {
+    @apply border-light-100 bg-light-100 text-primary;
+  }
+
+  .pagination__link--disabled {
+    @apply border-light-100/10 text-light-200/40 hover:bg-transparent;
+  }
+
+  .pagination__ellipsis {
+    @apply inline-flex size-9 items-center justify-center text-light-200 sm:size-10;
+  }
+
   .movie-card {
     @apply bg-dark-100 p-5 rounded-2xl shadow-inner shadow-light-100/10 h-full transition duration-200;
 
