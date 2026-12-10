@@ -24,7 +24,7 @@ const HomePage = () => {
     page,
   );
   const [trendingMovies, setTrendingMovies] = useState<Movie[]>([]);
-  const resultsRef = useRef<HTMLElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
   const previousPage = useRef(page);
 
   useEffect(() => {
@@ -68,7 +68,7 @@ const HomePage = () => {
   }, [searchParams, setSearchParams]);
 
   useEffect(() => {
-    if (previousPage.current === page) return;
+    if (isLoading || previousPage.current === page) return;
     previousPage.current = page;
 
     const behavior = window.matchMedia("(prefers-reduced-motion: reduce)")
@@ -76,8 +76,8 @@ const HomePage = () => {
       ? "auto"
       : "smooth";
 
-    resultsRef.current?.scrollIntoView({ behavior, block: "start" });
-  }, [page]);
+    headingRef.current?.scrollIntoView({ behavior, block: "start" });
+  }, [page, isLoading]);
 
   const handleSearchChange = (value: string) => {
     const nextQuery = value.slice(0, MAX_QUERY_LENGTH);
@@ -125,8 +125,8 @@ const HomePage = () => {
         </section>
       )}
 
-      <section ref={resultsRef} className="all-movies">
-        <h2 className="mt-10">
+      <section className="all-movies">
+        <h2 ref={headingRef} className="mt-10 scroll-mt-6">
           {trimmedQuery ? `Results for "${trimmedQuery}"` : "All movies"}
         </h2>
 

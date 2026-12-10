@@ -113,7 +113,7 @@
   }
 
   .pagination {
-    @apply flex flex-wrap items-center justify-center gap-2;
+    @apply flex flex-wrap items-center justify-center gap-2 select-none;
   }
 
   .pagination__list {
@@ -125,11 +125,11 @@
   }
 
   .pagination__link--current {
-    @apply border-light-100 bg-light-100 text-primary;
+    @apply cursor-default select-none border-light-100 bg-light-100 text-primary hover:bg-light-100;
   }
 
   .pagination__link--disabled {
-    @apply border-light-100/10 text-light-200/40 hover:bg-transparent;
+    @apply cursor-default select-none border-light-100/10 text-light-200/40 hover:bg-transparent;
   }
 
   .pagination__ellipsis {
