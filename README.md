@@ -72,6 +72,7 @@ The first run asks you to log in and link the project.
 
 ```
 api/
+  _lib/tmdb.ts     shared method, auth, fetch and error helpers
   movies.ts        GET /api/movies?query=&page=
   trending.ts      GET /api/trending
   movie/[id].ts    GET /api/movie/:id
