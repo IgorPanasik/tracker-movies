@@ -80,8 +80,9 @@ api/
 public/            static assets and 404.html
 src/
   api/tmdb.ts      client for /api and poster URLs
-  components/      Search, MovieCards, TrendingCard, ErrorBoundary, ...
-  hooks/           useDebounce
+  components/      Search, MovieCards, TrendingCard, MovieHero, MovieCast,
+                   TrailerModal, ErrorBoundary, ...
+  hooks/           useDebounce, useMovieDetails
   pages/           HomePage, MoviePage, NotFoundPage
   types/tmdb.ts    TMDB response types
   App.tsx          routes and layout
